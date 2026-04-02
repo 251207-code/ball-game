@@ -1,0 +1,185 @@
+/**
+ * 공 클릭 미니 게임
+ * - 10초 카운트다운 동안 튀어다니는 공을 클릭해 점수를 획득
+ * - 공을 클릭할 때마다 속도와 방향이 랜덤하게 바뀜
+ */
+
+/* ===== DOM 요소 ===== */
+const arena      = document.getElementById('arena');
+const ball       = document.getElementById('ball');
+const scoreEl    = document.getElementById('score');
+const timerEl    = document.getElementById('timer');
+const overlay    = document.getElementById('overlay');
+const overlayTitle   = document.getElementById('overlay-title');
+const overlayMessage = document.getElementById('overlay-message');
+const finalScoreEl   = document.getElementById('final-score');
+const startBtn   = document.getElementById('start-btn');
+
+/* ===== 게임 상태 ===== */
+const GAME_DURATION = 10;   // 초
+const BALL_SIZE     = 60;   // px (CSS와 동일)
+const MIN_SPEED     = 3;
+const MAX_SPEED     = 7;
+
+let score       = 0;
+let timeLeft    = GAME_DURATION;
+let running     = false;
+let animFrameId = null;
+let countdownId = null;
+
+/* 공의 현재 위치 및 속도 */
+let bx = 0, by = 0;   // 좌상단 기준 위치
+let vx = 0, vy = 0;   // 픽셀/프레임 속도
+
+/* ===== 유틸 함수 ===== */
+
+/** min 이상 max 미만의 랜덤 실수 */
+function rand(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+/** 부호를 랜덤하게 반환 (+1 또는 -1) */
+function randSign() {
+  return Math.random() < 0.5 ? 1 : -1;
+}
+
+/** 아레나 크기를 반환 */
+function arenaSize() {
+  return { w: arena.clientWidth, h: arena.clientHeight };
+}
+
+/** 공의 초기 위치를 아레나 중앙으로 설정 */
+function placeBallCenter() {
+  const { w, h } = arenaSize();
+  bx = (w - BALL_SIZE) / 2;
+  by = (h - BALL_SIZE) / 2;
+  ball.style.left = bx + 'px';
+  ball.style.top  = by + 'px';
+}
+
+/** 랜덤 속도 벡터 생성 */
+function randomVelocity() {
+  vx = rand(MIN_SPEED, MAX_SPEED) * randSign();
+  vy = rand(MIN_SPEED, MAX_SPEED) * randSign();
+}
+
+/* ===== 애니메이션 루프 ===== */
+function moveBall() {
+  if (!running) return;
+
+  const { w, h } = arenaSize();
+  const maxX = w - BALL_SIZE;
+  const maxY = h - BALL_SIZE;
+
+  bx += vx;
+  by += vy;
+
+  /* 벽 충돌 반사 */
+  if (bx <= 0)    { bx = 0;    vx = Math.abs(vx); }
+  if (bx >= maxX) { bx = maxX; vx = -Math.abs(vx); }
+  if (by <= 0)    { by = 0;    vy = Math.abs(vy); }
+  if (by >= maxY) { by = maxY; vy = -Math.abs(vy); }
+
+  ball.style.left = bx + 'px';
+  ball.style.top  = by + 'px';
+
+  animFrameId = requestAnimationFrame(moveBall);
+}
+
+/* ===== 카운트다운 ===== */
+function startCountdown() {
+  countdownId = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = timeLeft;
+
+    /* 남은 시간 3초 이하 → 긴박감 연출 */
+    if (timeLeft <= 3) {
+      timerEl.classList.add('urgent');
+    }
+
+    if (timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+/* ===== 클릭 이펙트 ===== */
+function spawnRipple(x, y) {
+  const ripple = document.createElement('div');
+  ripple.className = 'click-effect';
+  ripple.style.left = x + 'px';
+  ripple.style.top  = y + 'px';
+  arena.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+}
+
+/* ===== 공 클릭 처리 ===== */
+ball.addEventListener('click', (e) => {
+  if (!running) return;
+
+  score++;
+  scoreEl.textContent = score;
+
+  /* 점수 팝 애니메이션 */
+  scoreEl.classList.remove('pop');
+  void scoreEl.offsetWidth; // reflow 강제
+  scoreEl.classList.add('pop');
+  scoreEl.addEventListener('transitionend', () => scoreEl.classList.remove('pop'), { once: true });
+
+  /* 클릭 위치에 리플 이펙트 */
+  const rect = arena.getBoundingClientRect();
+  spawnRipple(e.clientX - rect.left, e.clientY - rect.top);
+
+  /* 클릭 시 속도 랜덤 변경 (게임 난이도 상승 효과) */
+  randomVelocity();
+});
+
+/* ===== 게임 시작 ===== */
+function startGame() {
+  score    = 0;
+  timeLeft = GAME_DURATION;
+
+  scoreEl.textContent = score;
+  timerEl.textContent = timeLeft;
+  timerEl.classList.remove('urgent');
+  finalScoreEl.classList.add('hidden');
+
+  /* 오버레이 숨기기 */
+  overlay.classList.remove('visible');
+
+  /* 공 초기화 및 표시 */
+  placeBallCenter();
+  randomVelocity();
+  ball.style.display = 'block';
+
+  running = true;
+  animFrameId = requestAnimationFrame(moveBall);
+  startCountdown();
+}
+
+/* ===== 게임 종료 ===== */
+function endGame() {
+  running = false;
+
+  clearInterval(countdownId);
+  cancelAnimationFrame(animFrameId);
+
+  ball.style.display = 'none';
+
+  /* 결과 오버레이 표시 */
+  overlayTitle.textContent   = '게임 종료!';
+  overlayMessage.textContent = '수고하셨습니다. 최종 점수는:';
+  finalScoreEl.textContent   = score + '점';
+  finalScoreEl.classList.remove('hidden');
+  startBtn.textContent       = '다시 시작';
+
+  overlay.classList.add('visible');
+}
+
+/* ===== 시작 버튼 ===== */
+startBtn.addEventListener('click', () => {
+  overlayTitle.textContent   = '공 클릭 게임';
+  overlayMessage.textContent = '10초 동안 튀어다니는 공을 최대한 많이 클릭하세요!';
+  startBtn.textContent       = '게임 시작';
+  startGame();
+});

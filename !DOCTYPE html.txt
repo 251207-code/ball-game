@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공 클릭 미니 게임</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="game-container">
+
+    <header id="hud">
+      <div class="hud-item">
+        <span class="hud-label">점수</span>
+        <span id="score">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">남은 시간</span>
+        <span id="timer">10</span>
+        <span class="hud-label">초</span>
+      </div>
+    </header>
+
+    <main id="arena">
+      <div id="ball"></div>
+
+      <div id="overlay" class="visible">
+        <div id="overlay-box">
+          <h1 id="overlay-title">공 클릭 게임</h1>
+          <p id="overlay-message">10초 동안 튀어다니는 공을 최대한 많이 클릭하세요!</p>
+          <p id="final-score" class="hidden"></p>
+          <button id="start-btn">게임 시작</button>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+

@@ -1,0 +1,209 @@
+/* ===== 기본 초기화 ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #0f0c29;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+/* ===== 게임 컨테이너 ===== */
+#game-container {
+  width: 700px;
+  max-width: 98vw;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ===== HUD (점수 / 타이머) ===== */
+#hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 14px 28px;
+}
+
+.hud-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hud-label {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.05em;
+}
+
+#score,
+#timer {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  min-width: 2ch;
+  text-align: center;
+  transition: transform 0.1s ease;
+}
+
+#score.pop {
+  transform: scale(1.4);
+  color: #ffd700;
+}
+
+#timer.urgent {
+  color: #ff6b6b;
+  animation: pulse 0.5s ease infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 1; }
+  to   { opacity: 0.4; }
+}
+
+/* ===== 게임 영역 ===== */
+#arena {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* ===== 공 ===== */
+#ball {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff9a9e, #e040fb 60%, #7c4dff);
+  box-shadow:
+    0 0 18px rgba(224, 64, 251, 0.7),
+    0 0 40px rgba(124, 77, 255, 0.4);
+  cursor: pointer;
+  user-select: none;
+  display: none;
+  transition: box-shadow 0.1s ease;
+}
+
+#ball:active {
+  box-shadow:
+    0 0 30px rgba(255, 215, 0, 0.9),
+    0 0 60px rgba(255, 215, 0, 0.5);
+}
+
+/* ===== 클릭 이펙트 (JS로 동적 생성) ===== */
+.click-effect {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #ffd700;
+  pointer-events: none;
+  animation: ripple 0.5s ease-out forwards;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes ripple {
+  0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
+}
+
+/* ===== 오버레이 (시작 / 종료 화면) ===== */
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 12, 41, 0.75);
+  backdrop-filter: blur(6px);
+  border-radius: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+#overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#overlay-box {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 48px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+}
+
+#overlay-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: linear-gradient(90deg, #ff9a9e, #e040fb, #7c4dff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#overlay-message {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.75);
+  max-width: 280px;
+  line-height: 1.6;
+}
+
+#final-score {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffd700;
+}
+
+#final-score.hidden {
+  display: none;
+}
+
+#start-btn {
+  margin-top: 8px;
+  padding: 14px 44px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: linear-gradient(135deg, #e040fb, #7c4dff);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(124, 77, 255, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(124, 77, 255, 0.7);
+}
+
+#start-btn:active {
+  transform: translateY(0);
+}
